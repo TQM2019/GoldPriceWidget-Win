@@ -72,6 +72,10 @@ build.bat
 - Windows 10+
 - Python 3.7+（直接运行时需要）
 
+## 相关项目
+
+- [GoldPriceWidget](https://github.com/TQM2019/GoldPriceWidget) - macOS 版本黄金价格小组件
+
 ## License
 
 MIT License
