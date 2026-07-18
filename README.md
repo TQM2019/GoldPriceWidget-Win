@@ -74,7 +74,11 @@ build.bat
 
 ## 相关项目
 
-- [GoldPriceWidget](https://github.com/TQM2019/GoldPriceWidget) - macOS 版本黄金价格小组件
+| 平台 | 项目 | 说明 |
+|------|------|------|
+| macOS | [GoldPriceWidgetApp](https://github.com/TQM2019/GoldPriceWidgetApp) | WidgetKit 系统小组件 - 支持通知中心和单位切换 |
+| macOS | [GoldPriceWidget](https://github.com/TQM2019/GoldPriceWidget) | 菜单栏版本 - 轻量状态栏监控 |
+| Windows | [GoldPriceWidget-Win](https://github.com/TQM2019/GoldPriceWidget-Win) | 当前项目 - Python + tkinter |
 
 ## License
 
