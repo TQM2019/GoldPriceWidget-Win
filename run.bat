@@ -1,9 +1,11 @@
 @echo off
-echo Starting Gold Price Widget...
-python gold_price_widget.py
-if errorlevel 1 (
-    echo.
-    echo Error: Python not found or script failed.
-    echo Please install Python from https://python.org
-    pause
+setlocal
+pushd "%~dp0" || exit /b 1
+set "app=GoldPriceWidget-v2.1.2.exe"
+if not exist "%app%" call ".\build.bat"
+if not exist "%app%" (
+  popd
+  exit /b 1
 )
+start "" "%app%"
+popd

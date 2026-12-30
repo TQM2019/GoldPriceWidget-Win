@@ -1,20 +1,15 @@
-# Python
-__pycache__/
-*.py[cod]
-*.pyo
-*.egg-info/
-dist/
-build/
-*.spec
-
-# PyInstaller
 *.exe
-*.pkg
-
-# OS
-.DS_Store
-Thumbs.db
-
-# IDE
+*.pdb
+sdk/
+sdk.zip
+node_modules/
+art/logo.png
+check/
+test-*/
+WebData/
+*.user
+*.log
 .vscode/
 .idea/
+.DS_Store
+Thumbs.db
