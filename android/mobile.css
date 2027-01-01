@@ -1,0 +1,16 @@
+body{border:0;font-family:system-ui,sans-serif;-webkit-text-size-adjust:100%}
+[data-act]:not([data-act=refresh]),#export,#license,#resize,.metric:has(#pinned),.metric:has(#chime){display:none!important}
+header{height:56px;cursor:default}header .tools button{width:44px;height:44px}
+main{padding:0 12px 10px;overflow-x:hidden}
+.chiprow{overflow-x:auto;scrollbar-width:none;justify-content:start;gap:5px}
+.chiprow button{white-space:nowrap;flex-shrink:0;padding:10px;font-size:14px}
+#plot{touch-action:pan-y}
+nav{height:62px}nav button{height:48px;font-size:14px}
+#market.active{max-width:720px;margin:auto}
+#price{font-family:system-ui;font-size:clamp(30px,9vw,42px)}
+.pair{gap:5px}.pair>button{padding:9px 6px;overflow-wrap:anywhere}.pair strong{font-size:clamp(14px,4vw,19px)}
+.pair .between{display:flex;flex-wrap:wrap;gap:2px}.chart{min-height:235px}
+select,input{min-width:0;max-width:100%;font-size:14px}
+.grid>*{min-width:0}.between{flex-wrap:wrap;gap:4px}
+@media(max-width:410px){.chart h3{display:none}.periods button{padding:9px 6px}nav button{gap:4px;padding:4px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat b{font-size:12px}#art{opacity:.36}}
+@media(max-width:350px){.grid{grid-template-columns:1fr}.pair{flex-direction:column}.pair button{width:100%}}

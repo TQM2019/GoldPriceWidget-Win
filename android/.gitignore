@@ -1,0 +1,12 @@
+*.pem
+*.jks
+*.keystore
+*.p12
+*.apk
+*.dex
+__pycache__/
+node_modules/
+mobile.html
+full.js
+screen.png
+.DS_Store
