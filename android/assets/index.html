@@ -1,0 +1,168 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>金价看板</title>
+<style>
+*{box-sizing:border-box}body{--bg:#101319;--card:#1a1f28;--card2:#222935;--line:#2d3440;--txt:#f5f6f9;--mut:#a0abba;--gold:#f6ce82;--tint:#383128;--up:#ff797a;--down:#39c8a0;margin:0;color:var(--txt);background:var(--bg);font:13px "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums;user-select:none;overflow:hidden;border:1px solid var(--line);height:100vh;display:flex;flex-direction:column}
+body.light{--bg:#f4f5f8;--card:#fff;--card2:#eef1f5;--line:#dfe3eb;--txt:#202937;--mut:#5b687a;--gold:#97621b;--tint:#fbedd6;--up:#ce3b40;--down:#008560}
+button,input,select{font:inherit;color:inherit;outline:none}button{border:0;background:none;color:var(--mut);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;border-radius:8px;transition:background .16s,color .16s;white-space:nowrap}
+button:hover{background:var(--card2);color:var(--txt)}button:focus-visible,input:focus,select:focus{outline:1px solid var(--gold)}
+svg{display:block}button svg,.ic{width:17px;height:17px;flex-shrink:0}
+header,.row,.tools,nav,.chiprow,.periods,.stat,.group,.between,.pair,.foot,.mini{display:flex;align-items:center}.between,.foot{justify-content:space-between}
+header{height:47px;padding:0 11px 0 17px;gap:9px;flex-shrink:0;cursor:move}
+.brand{font-size:15px;font-weight:650;letter-spacing:1px}.grow{flex:1}.tools{gap:1px}.tools button{padding:7px}.tools .close:hover{background:#bf4043;color:white}
+.logo{width:30px;height:30px;flex:none;pointer-events:none}@media(max-width:490px){header{gap:7px;padding-left:11px}.logo{width:26px;height:26px}}.badge{font-size:11px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor}.tools .on,.on{color:var(--gold)}
+main{min-height:0;flex:1;overflow:auto;padding:0 16px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+section{display:none;max-width:1150px;margin:0 auto;padding-bottom:12px}section.active{display:block}#market.active{display:flex;flex-direction:column;min-height:100%;padding-bottom:0}
+.chiprow{justify-content:space-between;gap:4px;margin:3px 0 12px}.chiprow button{flex:auto;font-weight:550;padding:8px 4px}.chiprow .chosen,.periods .chosen{background:var(--tint);color:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:12px}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:15px 19px 13px;background:radial-gradient(ellipse at 98% 0%,#de993224,transparent 61%),var(--card)}
+#art{position:absolute;width:165px;height:102px;top:7px;right:12px;z-index:-1}
+#headline{color:var(--mut);font-size:12px;gap:9px}#headline strong{color:var(--txt);font-size:14px}#price{font:bold 42px/1.18 'Segoe UI';letter-spacing:-1.5px}
+#unit{color:var(--mut);font-size:12px;margin:0 0 6px 9px}
+#change{font-size:14px;font-weight:600;margin:1px 0 0}#change span{display:inline-block;margin-left:11px}#change small{font-weight:400;color:var(--mut);margin-left:12px;font-size:11px}
+.stat{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;gap:5px}.stat>div{flex:1;display:flex;gap:6px;justify-content:center;align-items:baseline}.stat>div:first-child{justify-content:start}.stat>div:last-child{justify-content:end}
+.stat b{font-size:13px;font-weight:600}.stat span,.mut,small{color:var(--mut);font-size:12px}.green{color:var(--down)}.red{color:var(--up)}
+.chart{flex:1;min-height:215px;padding:11px 14px;display:flex;flex-direction:column;margin-bottom:10px}
+h3,h2,p{margin:0}h3{font-size:14px;font-weight:600}h2{font-size:18px;margin:10px 2px 14px}
+.periods{gap:2px}.periods button{font-size:12px;padding:5px 8px;border-radius:6px}
+#plot{flex:1;position:relative;cursor:crosshair;margin:3px 0 4px}#plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#plot text{fill:var(--mut);font:11px 'Segoe UI'}#probe{position:absolute;top:6px;pointer-events:none;padding:6px 9px;border-radius:7px;z-index:2;background:var(--card2);box-shadow:0 3px 15px #0003;font-size:12px;line-height:1.6}
+#chartnote{font-size:11px}.iconbutton{padding:5px 7px}.iconbutton svg{width:15px;height:15px}
+.pair{gap:10px}.pair>button{flex:1;display:block;text-align:left;padding:10px 13px;margin:0;min-width:0}.pair strong{font-size:18px;color:var(--txt);font-weight:600}
+.pair .between{margin-top:4px;font-size:12px}.pair button:hover{border-color:var(--gold)}.pair button>span{font-size:12px}
+.foot{padding:10px 3px 12px;font-size:11px;color:var(--mut);gap:6px}.foot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav{background:var(--card);border-top:1px solid var(--line);flex-shrink:0;padding:5px 9px;height:52px;gap:4px}
+nav button{flex:1;gap:8px;height:36px;font-weight:550}nav button.on{background:var(--tint)}
+label{display:block;font-size:12px;color:var(--mut)}input,select{border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:8px;padding:9px 10px;width:100%;margin-top:6px;font-size:14px;user-select:text}
+input::-webkit-inner-spin-button{appearance:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px 16px;margin-top:15px}
+.group{gap:9px;margin-top:15px}.group>*{flex:1}
+.primary{color:#251c0d;background:#f2c977;font-weight:600;padding:10px 14px}.primary:hover{background:#ffdb95;color:#251c0d}.secondary{background:var(--card2);color:var(--txt);padding:10px}
+.result{font-size:28px;font-weight:650;margin:4px 0 12px}.metric{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:11px 0;border-top:1px solid var(--line);gap:10px}.metric b{font-weight:600;text-align:right}
+.metric select{width:145px;margin:0;font-size:13px}.note{font-size:12px;color:var(--mut);line-height:1.75;overflow-wrap:anywhere}.metric input[type=checkbox]{width:18px;height:18px;accent-color:#e5b665;margin:0;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:var(--txt);color:var(--bg);border-radius:10px;padding:10px 16px;max-width:93%;width:max-content;box-shadow:0 4px 24px #0004;z-index:8}
+#resize{position:fixed;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;background:repeating-linear-gradient(135deg,transparent 0 3px,var(--mut) 3px 4px);clip-path:polygon(100% 15%,100% 100%,15% 100%);opacity:.5}
+.mini{display:none}body.tiny>:not(.mini):not(#toast){display:none}body.tiny .mini{display:flex;flex:1;padding:9px 13px;gap:12px;cursor:move;background:linear-gradient(115deg,#e6b75e10,transparent)}
+.tiny #toast{bottom:5px;font-size:12px}.mini strong{font-size:27px;line-height:1.25}.mini .tools button{padding:5px}.mini .tools svg{width:15px;height:15px}
+#spark{width:90px;height:39px;margin:5px 0 0}#mChange{font-size:12px;font-weight:550}.empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:12px}
+@media(max-width:490px){main{padding:0 10px}.chiprow button{font-size:12px}.stat>div{display:grid;gap:2px}.stat>div:last-child{text-align:right}.stat>div{text-align:center}.stat>div:first-child{text-align:left}.hero{padding:12px 14px}.periods button{padding:6px}#art{width:120px;right:5px}#price{font-size:35px}.tools button{padding:6px}.chart{padding:10px}.pair strong{font-size:16px}.foot{font-size:10px}.pair>button{padding:10px}#health{font-size:10px}nav button{gap:5px}}
+@media(max-height:605px){header{height:39px}.hero{padding:9px 13px}.stat{margin-top:7px;padding-top:7px}.chiprow{margin:0 0 6px}.chiprow button{padding-block:6px}#price{font-size:32px}.card{margin-bottom:7px}.pair>button{padding:6px 11px}.chart{min-height:168px;padding-block:7px}nav{height:42px}.foot{padding:6px 2px 8px}#art{height:80px}.pair>button{margin-bottom:0}}
+@media(min-width:800px){#price{font-size:52px}.stat b{font-size:17px}.pair strong{font-size:23px}#art{width:230px;height:120px}#calc,#alerts,#settings{max-width:670px}}
+@media(max-height:560px){
+ .hero{padding:7px 12px}.stat{padding-top:5px;margin-top:5px;gap:2px}.stat>div{display:flex;gap:4px}.stat span{font-size:11px}.stat b{font-size:12px}
+ .chart{min-height:150px;padding-block:5px}.pair .between{margin:0}.pair>button{padding:5px 9px}
+ .foot{padding:5px 2px}#chartnote,#tip{font-size:11px}#probe{line-height:1.25;font-size:11px;padding:5px;top:0}
+}
+@media(max-height:505px){
+ .chiprow button{padding-block:4px}.card{margin-bottom:5px}.pair>button{margin-bottom:0;padding-block:3px}.chart{min-height:144px}
+}
+[hidden]{display:none!important}
+.chiprow{gap:2px}.chiprow button{padding-inline:4px}
+.switch{display:flex;background:var(--card);border-radius:10px;padding:4px;margin-bottom:12px;gap:3px}
+.switch button{flex:1}.switch .on{background:var(--tint);font-weight:600}
+#book .card{padding:14px 16px}#book h2{margin:0}#book select{min-width:0}
+#bookSummary{background:linear-gradient(115deg,var(--card) 40%,var(--tint))}
+.bookshelf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0 0}
+.bookshelf b{font-size:15px;display:block;margin-top:4px;overflow-wrap:anywhere}
+#bookSummary .result{font-size:26px;line-height:1.25;margin-bottom:6px}
+.ledgerRow .mut{font-size:11px}.ledgerRow h3{max-width:56%;overflow-wrap:anywhere}
+.ledgerRow .between{gap:4px}.ledgerRow button{padding:4px 7px;font-size:12px}
+.ledgerRow .note{font-size:11.5px}
+.divider{padding-top:9px;margin-top:10px;border-top:1px solid var(--line)}
+#bookFilter{margin:0;width:40%}
+#scenario{margin:0;width:43%;font-size:13px}
+#entryForm .grid{margin:0;gap:10px 14px}#entryForm .primary{font-weight:bold}
+#entryForm input,#entryForm select{padding:7px 9px}
+#entryPreview{margin:12px 0;padding:10px 12px;background:var(--bg);border-radius:10px}
+#book .profit{font-size:16px;font-weight:600}
+#book .on{font-weight:600}
+@media(max-width:490px){.chiprow button{padding-inline:2px;font-size:12px}#book .card{padding:12px}.bookshelf b{font-size:13px}}
+.pair button.picked{background:linear-gradient(120deg,var(--card) 40%,var(--tint));border-color:color-mix(in srgb,var(--gold) 52%,var(--line))}
+.miniPick{position:relative;display:flex;align-items:center;gap:5px;max-width:174px;font-size:11px}
+.miniPick select{position:absolute;inset:0;margin:0;padding:0;cursor:pointer;opacity:0;height:100%}
+.miniPick:after{content:'▾';color:var(--gold)}#mName{font-size:11px;white-space:nowrap}
+.compareUnit{display:flex;align-items:center;justify-content:space-between;font-size:11px;line-height:17px;white-space:nowrap}
+@media(max-width:490px){.compareUnit{font-size:10px}.pair{gap:7px}.pair>button{padding-inline:8px}}
+</style>
+<body>
+<header data-drag><img class="logo" alt="" draggable="false" src="data:image/svg+xml;base64,/*LOGO*/"><span class="brand">金价看板</span><span class="badge" id="health"></span><span class="grow"></span>
+<div class="tools"><button data-act="refresh" title="立即刷新 (F5)"></button><button data-act="pin" title="窗口置顶"></button><button data-act="mini" title="迷你模式"></button><button data-act="tray" title="隐藏到系统托盘"></button><button data-act="min" title="最小化"></button><button data-act="max" title="最大化 / 还原"></button><button class="close" data-act="close" title="退出程序"></button></div></header>
+<main>
+<section id="market" class="active">
+<div class="chiprow" id="symbols"></div>
+<div class="card hero">
+<svg id="art" viewBox="0 0 190 118" aria-hidden="true"><defs>
+<linearGradient id="top" x2="0.8" y2="1"><stop stop-color="#fff5bd"/><stop offset=".48" stop-color="#f2c16c"/><stop offset=".54" stop-color="#ffdf8d"/><stop offset="1" stop-color="#be772b"/></linearGradient>
+<linearGradient id="side"><stop stop-color="#966125"/><stop offset=".55" stop-color="#eaae57"/><stop offset="1" stop-color="#92511d"/></linearGradient>
+<linearGradient id="face" x2="0.4" y2="1"><stop stop-color="#edb658"/><stop offset="1" stop-color="#ad6924"/></linearGradient>
+<g id="bar"><path fill="url(#top)" stroke="#ffe9ac" stroke-width=".65" d="M8 18 58 1 94 12 44 31Z"/><path fill="url(#side)" d="M8 18 44 31 44 48 2 33Z"/><path fill="url(#face)" d="M44 31 94 12 100 27 44 48Z"/><path d="M8 18 44 31 94 12M44 31V48" stroke="#ffe5a2" fill="none" opacity=".75"/><path d="M24 18 58 6 78 12 44 25Z" fill="none" stroke="#ae712e" opacity=".52"/><text x="0" y="0" font-size="9.5" font-weight="bold" transform="matrix(.96 -.35 .9 .32 39 21)" fill="#95581a">999.9</text></g></defs>
+<g opacity=".28" fill="none" stroke="#c9a45a" stroke-width=".7"><ellipse cx="100" cy="79" rx="82" ry="27"/><ellipse cx="100" cy="79" rx="91" ry="34"/></g>
+<use href="#bar" x="27" y="34"/><use href="#bar" x="72" y="50"/><use href="#bar" x="50" y="13"/><path fill="#fff6bb" d="M51 19l2 10 10 2-10 2-2 10-2-10-10-2 10-2zM151 34l1 6 6 1-6 1-1 6-1-6-6-1 6-1z"/></svg>
+<div id="headline" class="row"></div><div class="row" style="align-items:end"><span id="price">—</span><span id="unit"></span></div><div id="change">—</div>
+<div class="stat" id="stats"></div></div>
+<div class="card chart"><div class="between"><h3>价格走势</h3><div class="periods" id="periods"></div><div class="row"><button id="candles" title="切换折线图与日 K 线" style="padding:4px 6px;font-size:12px">日 K</button><button id="export" class="iconbutton" title="导出当前走势为 CSV"></button></div></div>
+<div id="plot"></div><div class="between"><span class="mut" id="chartnote"></span><span id="tip" class="mut"></span></div></div>
+<div class="pair" id="compare"></div><div class="foot"><span id="spread"></span><span id="rate"></span></div>
+</section>
+<section id="calc">
+<div class="switch"><button id="showBook" class="on">多笔持仓</button><button id="showQuick">单笔估算与回收</button></div>
+<div id="book">
+<div id="bookList">
+<div class="between" style="margin-bottom:12px"><select aria-label="筛选渠道" id="bookFilter"></select><button class="primary" id="newLot">＋ 新增持仓</button></div>
+<div class="card" id="bookSummary"></div>
+<div class="card between"><div><b>试算赎回价</b><div class="note">留空时使用各渠道报价</div></div><input type="number" id="scenario" min="0" step="0.01" placeholder="元/克，统一试算"></div>
+<div id="lots"></div>
+<p class="note">持仓仅保存在本机。回本价已计入买卖手续费，按分向上取整。各渠道的赎回价可能不同，统一回本价假设所有订单按相同价格赎回。估算以实际订单结算为准。</p>
+</div>
+<form id="entryForm" class="card" hidden novalidate>
+<div class="between" style="margin-bottom:12px"><h3 id="entryTitle">新增持仓</h3><button type="button" id="cancelLot">返回</button></div>
+<div class="grid">
+<label>购入渠道<select id="channel"></select></label>
+<label>购入日期<input type="date" id="purchaseDate"></label>
+<label hidden id="customNameLabel">自定义渠道<input id="customName" maxlength="18" placeholder="例如 银行 App"></label>
+<label hidden id="customPriceLabel">手动赎回价（元/克）<input type="number" id="customPrice" placeholder="选填，按此单保存"></label>
+<label>购入单价（元/克）<input id="entryPrice" type="number" step="0.0001" placeholder="成交单价"></label>
+<label>实际到账克重（克）<input id="entryWeight" type="number" step="0.0001" placeholder="最多 4 位小数"></label>
+<label>购入手续费（%）<input id="entryIn" type="number" step="0.0001" placeholder="默认 0"></label>
+<label>卖出手续费（%）<input id="entryOut" type="number" step="0.0001" placeholder="默认 0"></label>
+<label>购入费计收方式<select id="feeMode"><option value="extra">成交额另加手续费</option><option value="inside">从付款总额中扣费</option></select></label>
+<label>备注<input id="memo" maxlength="35" placeholder="选填"></label>
+</div>
+<p class="note" style="margin-top:9px">0.4 个点请填 0.4。若单价已含买入费，购入费率填 0。</p>
+<div id="entryPreview"></div>
+<div class="between"><button type="button" class="on" id="quoteFill">填入当前买入价</button><button type="submit" class="primary">保存持仓</button></div>
+</form></div>
+<div id="quick" hidden><h2>黄金估算</h2><div class="card"><div class="between"><h3>持仓与回收</h3><button id="fill" class="on">使用当前行情</button></div>
+<div class="grid">
+<label>估价基准<select id="basis"><option>国内 Au99.99</option><option>国际金折算</option><option>手动报价</option><option>工行积存金 · 赎回</option><option>浙商积存金 · 赎回</option></select></label>
+<label>估价单价（元/克）<input type="number" id="manual" placeholder="输入单价"></label>
+<label>持有重量（克）<input type="number" id="weight" placeholder="例如 10" min="0"></label>
+<label>每克买入价（元）<input type="number" id="cost" placeholder="选填，用于计算盈亏"></label>
+<label>含金量（%）<input type="number" id="purity" min="0" max="100"></label>
+<label>每克回收扣费（元）<input type="number" id="deduct" placeholder="默认 0"></label>
+<label>购入总工费（元）<input type="number" id="fee" placeholder="默认 0"></label>
+<label>保存在本机<select id="remember"><option>关闭</option><option>保存以上输入</option></select></label>
+</div></div>
+<div class="card"><span class="mut">预计回收金额（元）</span><div id="value" class="result on">—</div><div id="calcOut"></div></div>
+<p class="note">回收估值按重量 ×（估价单价 × 含金量 − 每克扣费）计算。买入价按原始重量填写，若已含工费，总工费请留空。金店和回收商实际报价可能不同。</p></div></section>
+<section id="alerts"><h2>到价提醒</h2><div class="card"><h3>新建提醒</h3><div class="grid"><label>关注品种<select id="watch"></select></label><label>触发条件<select id="direction"><option>达到或高于</option><option>达到或低于</option></select></label></div>
+<div class="group"><input id="threshold" type="number" min="0" placeholder="目标价格" style="margin:0;flex:2"><button class="primary" id="add">添加提醒</button></div><p class="note" id="watchNote" style="margin-top:12px"></p></div>
+<div class="card"><h3 style="margin-bottom:10px">提醒列表</h3><div id="rules"></div></div><p class="note">每条提醒仅触发一次，支持重新启用。回本提醒按添加时的固定价监测，修改或删除持仓后请同步检查提醒。保持程序运行或隐藏到托盘即可监测。仅使用本次联网获取、报价时间在 5 分钟内的数据，断网及过期报价不触发。通知受 Windows 系统设置影响。</p></section>
+<section id="settings"><h2>偏好设置</h2><div class="card">
+<div class="metric">自动刷新<select id="interval"><option value="15">每 15 秒</option><option value="30">每 30 秒</option><option value="60">每 1 分钟</option><option value="180">每 3 分钟</option><option value="0">仅手动刷新</option></select></div>
+<div class="metric">外观<select id="theme"><option>深色</option><option>浅色</option></select></div>
+<div class="metric">涨跌颜色<select id="colors"><option>红涨绿跌</option><option>绿涨红跌</option></select></div>
+<div class="metric">窗口置顶<input id="pinned" type="checkbox"></div>
+<div class="metric">到价时播放系统提示音<input id="chime" type="checkbox"></div>
+<div class="metric">国际金主报价<select id="convert"><option>美元 / 盎司</option><option>折算人民币 / 克</option></select></div>
+</div>
+<div class="card"><h3>行情来源与时间</h3><div id="source" style="margin-top:10px"></div><p class="note" style="margin:6px 0 0">工行和浙商积存金来自京东金融，主价为买入价，赎回价未扣个人手续费。分时高低按当日分时样本计算，五日展示最近五个报价日。其他品种来自金投网。行情可能延迟。今开、昨收、最高、最低均按数据源的交易日口径。分时图按交易时段连续排列，历史折线使用日收盘价。各品种国际折算价按当前显示的参考汇率统一换算，1 金衡盎司 = 31.1034768 克。内外价差按同品种国内价减国际折算价计算。国内白银 Ag99.99 的元/千克报价统一换为元/克，国内铂金采用 Pt99.95，两地报价时间可能不同。仅供参考。</p></div>
+<div class="between"><small>金价看板 · 2.1.2</small><button id="license">WebView2 许可</button></div></section>
+</main><nav></nav>
+<div id="resize"></div><div class="mini" data-drag><div class="grow"><div class="miniPick"><div id="mName" class="mut"></div><select id="miniChoice" aria-label="切换行情" title="切换行情"></select></div><strong id="mPrice"></strong><div id="mChange"></div></div><div><div class="tools"><button data-act="refresh" title="刷新"></button><button data-act="pin" title="置顶"></button><button data-act="mini" title="展开"></button><button data-act="close" title="退出"></button></div><div id="spark"></div></div></div>
+<div hidden id="toast"></div>
+<script>/*APP*/</script></body></html>
+
+
+
